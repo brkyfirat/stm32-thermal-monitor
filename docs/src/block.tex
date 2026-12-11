@@ -1,0 +1,30 @@
+\documentclass[border=8pt]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\begin{document}
+\begin{tikzpicture}[
+  box/.style={draw, thick, rounded corners=3pt, minimum width=3.4cm, minimum height=1.15cm, align=center, font=\small, fill=white},
+  pwr/.style={box, fill=orange!12},
+  arr/.style={-{Stealth[length=2.5mm]}, thick},
+  lbl/.style={font=\footnotesize, above=1pt}]
+\node[draw, thick, rounded corners=4pt, fill=blue!8, minimum width=3.4cm, minimum height=8.0cm, align=center, font=\small] (mcu) at (0,-1.0)
+  {\textbf{STM32F103C8T6}\\(Blue Pill)\\[4pt]72 MHz\\[4pt]register seviyesi\\HAL yok};
+\foreach \n/\y/\t in {sen/2.0/{MLX90614-DCI\\IR sensör, 5$^\circ$}, srv/0.0/{Pan / tilt servolar\\2$\times$ SG90}, las/-2.0/{KY-008 lazer}, btn/-4.0/{Buton 1: sustur\\Buton 2: ekran}}
+  \node[box] (\n) at (-6.4,\y) {\t};
+\foreach \n/\y/\t in {tft/2.0/{ST7735 TFT\\160$\times$128 renkli}, buz/0.0/{Pasif buzzer\\BC547 ile}, pc/-2.0/{PC: CP2102\\seri monitör}, stl/-4.0/{ST-Link V2\\programlama}}
+  \node[box] (\n) at (6.4,\y) {\t};
+\draw[arr] (sen.east) -- node[lbl]{I2C1, 100 kHz} (sen.east -| mcu.west);
+\draw[arr] (srv.east -| mcu.west) -- node[lbl]{TIM2 PWM, 50 Hz} (srv.east);
+\draw[arr] (las.east -| mcu.west) -- node[lbl]{GPIO PB12} (las.east);
+\draw[arr] (btn.east) -- node[lbl]{EXTI PB13/PB14} (btn.east -| mcu.west);
+\draw[arr] (tft.west -| mcu.east) -- node[lbl]{SPI1, 9 MHz} (tft.west);
+\draw[arr] (buz.west -| mcu.east) -- node[lbl]{TIM3 PWM, 2 kHz} (buz.west);
+\draw[arr] (pc.west -| mcu.east) -- node[lbl]{USART1, 115200} (pc.west);
+\draw[thick, {Stealth[length=2.5mm]}-{Stealth[length=2.5mm]}] (stl.west -| mcu.east) -- node[lbl]{SWD} (stl.west);
+\node[pwr] (pw) at (0,-6.4) {Type-C 5 V (şarj adaptörü)};
+\draw[arr, dashed, orange!70!black] (pw.west) -- node[font=\footnotesize, below=1pt]{5 V} (-8.8,-6.4) |- (srv.west);
+\draw[arr, dashed, orange!70!black] (pw.east) -- node[font=\footnotesize, below=1pt]{5 V} (8.8,-6.4) |- (buz.east);
+\end{tikzpicture}
+\end{document}
